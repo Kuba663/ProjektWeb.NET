@@ -5,6 +5,7 @@ using API.Services.Login;
 using Microsoft.EntityFrameworkCore;
 using JWT.Extensions.AspNetCore;
 using JWT.Algorithms;
+using System.Security.Cryptography.X509Certificates;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +29,13 @@ builder.Services.AddAuthentication(options =>
     options.DefaultAuthenticateScheme = JwtAuthenticationDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtAuthenticationDefaults.AuthenticationScheme;
 }).AddJwt();
-builder.Services.AddSingleton<IAlgorithmFactory>(new ECDSAAlgorithmFactory());
+builder.Services.AddSingleton<IAlgorithmFactory>(new ECDSAAlgorithmFactory(
+    () => X509CertificateLoader.LoadPkcs12FromFile(
+            builder.Configuration["Certificate:JWT"].ToString(),
+            builder.Configuration["Password:JWT"].ToString()
+        )
+    )
+);
 
 var app = builder.Build();
 
