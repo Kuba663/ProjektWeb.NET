@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+option csharp_namespace = "API.Services.User";
+
+service UserProfile {
+	rpc SetUserRelationship (SetRelationshipRequest) returns (SetRelationshipResponse);
+}
+
+message SetRelationshipRequest {
+	int64 from = 1;
+	int64 to = 2;
+	UserRelationshipType type = 3;
+}
+
+enum UserRelationshipType {
+	UR_FOLLOWING = 0;
+	UR_FRIEND = 1;
+	UR_HIDDEN = 2;
+	UR_BLOCKED = 3;
+}
+
+enum UserRelationshipResponseCode {
+	URR_SUCCESS = 0;
+	URR_ALREADY_BLOCKED = 1;
+	URR_ALEADY_FRIENDS = 2;
+	URR_WAITING = 3;
+}
+
+message SetRelationshipResponse {
+	UserRelationshipResponseCode code = 1;
+}

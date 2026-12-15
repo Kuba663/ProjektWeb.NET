@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+option csharp_namespace = "API.Services.Login";
+
+package userid;
+
+service UserID {
+	rpc Register (RegistrationRequest) returns (RegistrationResponse);
+	rpc VerifyEMail (VerifyEMailRequest) returns (VerifyEmailResponse);
+	rpc LogIn (LogInRequest) returns(LogInResponse);
+}
+
+message RegistrationRequest {
+	string email = 1;
+	string username = 2;
+	string displayName = 3;
+	bytes passwordHash = 4;
+}
+
+enum RegistrationResponseCode {
+	REGISTRATION_SUCCESS = 0;
+	REGISTRATION_FAILURE_NAME_PRESENT = 1;
+	REGISTRATION_FAILURE_EMAIL_PRESENT = 2;
+	REGISTRATION_FAILURE_ILLEGAL_PASSWORD = 3;
+	REGISTRATION_FAILURE_ILLEGAL_USERNAME = 4;
+	REGISTRATION_FAILURE_ILLEGAL_EMAIL = 5;
+}
+
+message RegistrationResponse {
+	RegistrationResponseCode code = 1;
+	int64 id = 2;
+	string otpSecret = 3;
+}
+
+message VerifyEMailRequest {
+	int64 id = 1;
+	string email = 2;
+}
+
+message VerifyEmailResponse {
+	bool success = 1;
+}
+
+message LogInRequest {
+	oneof username {
+		string name = 1;
+		string email = 2;
+	}
+	bytes passwordHash = 3;
+	int32 otpCode = 4;
+}
+
+enum LogInResponseCode {
+	LOGIN_SUCCESS = 0;
+	LOGIN_FAILURE_WRONG_CREDENTIALS = 1;
+	LOGIN_FAILURE_WRONG_OTP = 2;
+}
+
+message LogInResponse {
+	LogInResponseCode code = 1;
+	bytes jwt = 2;
+}
